@@ -43,6 +43,12 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "cython==0.29.36" pymupdf==1.23.26 pillow==10.4.0
           python -m pip install git+https://github.com/kivy/buildozer.git
+      - name: Export Persian UI source files
+        run: |
+          mkdir -p /tmp/ui-source
+          cp app/main.py /tmp/ui-source/main.py
+          cp app/buildozer.spec /tmp/ui-source/buildozer.spec
+          find app -type f \( -iname "*.ttf" -o -iname "*.otf" \) -exec cp --parents {} /tmp/ui-source/ \;
       - name: Validate database and code PDFs
         run: python app/tools_validate.py
       - name: Compile Python source
