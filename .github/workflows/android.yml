@@ -42,7 +42,7 @@ jobs:
             cmake libffi-dev libssl-dev libltdl-dev build-essential python3-dev
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "cython==0.29.36" pymupdf==1.23.26 pillow==10.4.0
-          python -m pip install git+https://github.com/kivy/buildozer.git
+          python -m pip install "buildozer==1.6.0"
       - name: Validate database and code PDFs
         run: python app/tools_validate.py
       - name: Compile Python source
