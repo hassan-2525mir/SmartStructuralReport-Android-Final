@@ -1,0 +1,61 @@
+name: Build SmartStructuralReport Android APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Assemble source bundle from 25 MB parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=$(find . -maxdepth 1 -type f -name 'part_*.bin' | wc -l)
+          test "$count" -eq 17
+          cat $(find . -maxdepth 1 -type f -name 'part_*.bin' | sort) > /tmp/ssr_android_bundle.tar.gz
+          echo "813b0a3d3f2df40bbfbad80a58c658441b6c878ffbe43f0bd14f137826041616  /tmp/ssr_android_bundle.tar.gz" | sha256sum -c -
+          mkdir -p app
+          tar -xzf /tmp/ssr_android_bundle.tar.gz -C app
+          test -f app/main.py
+          test -f app/buildozer.spec
+          echo "Assembled $count payload parts"
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Android build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip ant autopoint ccache lbzip2 autoconf automake \
+            libtool libtool-bin pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev \
+            cmake libffi-dev libssl-dev libltdl-dev build-essential python3-dev
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "cython==0.29.36" pymupdf==1.23.26 pillow==10.4.0
+          python -m pip install git+https://github.com/kivy/buildozer.git
+      - name: Validate database and code PDFs
+        run: python app/tools_validate.py
+      - name: Compile Python source
+        run: python -m py_compile app/main.py
+      - name: Build Android APK
+        working-directory: app
+        env:
+          BUILDOZER_WARN_ON_ROOT: '0'
+        run: buildozer -v android debug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartStructuralReport-Android-0.8.0-debug
+          path: app/bin/*.apk
+          if-no-files-found: error
+          retention-days: 30
