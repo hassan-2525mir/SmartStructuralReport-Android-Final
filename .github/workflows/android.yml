@@ -51,6 +51,7 @@ jobs:
         working-directory: app
         env:
           BUILDOZER_WARN_ON_ROOT: '0'
+          APP_ANDROID_ACCEPT_SDK_LICENSE: 'true'
         run: buildozer -v android debug
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
