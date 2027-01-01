@@ -48,7 +48,37 @@ jobs:
         run: python app/tools_validate.py
       - name: Compile Python source
         run: python -m py_compile app/main.py
-      - name: Set Android NDK API to 24
+      - name: Configure Android build
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("app/buildozer.spec")
+          s = p.read_text(encoding="utf-8")
+
+          settings = {
+              "android.ndk_api": "24",
+              "p4a.branch": "develop",
+          }
+
+          for key, value in settings.items():
+              pattern = rf"(?m)^{re.escape(key)}\s*=.*$"
+              line = f"{key} = {value}"
+
+              if re.search(pattern, s):
+                  s = re.sub(pattern, line, s, count=1)
+              else:
+                  m = re.search(r"(?m)^\[app\]\s*$", s)
+                  if not m:
+                      raise SystemExit("[app] section not found")
+                  pos = m.end()
+                  s = s[:pos] + "\n" + line + s[pos:]
+
+          p.write_text(s, encoding="utf-8")
+          print("Configured NDK API 24 and p4a develop")
+          PY
         shell: bash
         run: |
           python - <<'PY'
