@@ -22,6 +22,8 @@ jobs:
           echo "813b0a3d3f2df40bbfbad80a58c658441b6c878ffbe43f0bd14f137826041616  /tmp/ssr_android_bundle.tar.gz" | sha256sum -c -
           mkdir -p app
           tar -xzf /tmp/ssr_android_bundle.tar.gz -C app
+                    cp main.py app/main.py
+          cp buildozer.spec app/buildozer.spec
           test -f app/main.py
           test -f app/buildozer.spec
           echo "Assembled $count payload parts"
