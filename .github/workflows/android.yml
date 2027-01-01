@@ -48,6 +48,17 @@ jobs:
         run: python app/tools_validate.py
       - name: Compile Python source
         run: python -m py_compile app/main.py
+      - name: Prepare source bundle for inspection
+        run: |
+          tar -czf /tmp/SmartStructuralReport-Android-source.tar.gz -C . app
+
+      - name: Upload source bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartStructuralReport-Android-0.8.0-source
+          path: /tmp/SmartStructuralReport-Android-source.tar.gz
+          if-no-files-found: error
+          retention-days: 30
       - name: Configure Android build
         shell: bash
         run: |
