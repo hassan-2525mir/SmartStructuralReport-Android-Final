@@ -43,6 +43,7 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install "cython==0.29.36" pymupdf==1.23.26 pillow==10.4.0
           python -m pip install "buildozer==1.6.0"
+          python -c 'from pathlib import Path; import buildozer.targets.android as a; p=Path(a.__file__); s=p.read_text(); old="build_tools_versions.append(parse(version))"; new="v = parse(version)\n            if not v.is_prerelease:\n                build_tools_versions.append(v)"; assert old in s; p.write_text(s.replace(old,new,1))'
       - name: Validate database and code PDFs
         run: python app/tools_validate.py
       - name: Compile Python source
