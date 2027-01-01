@@ -79,25 +79,6 @@ jobs:
           p.write_text(s, encoding="utf-8")
           print("Configured NDK API 24 and p4a develop")
           PY
-        shell: bash
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path("app/buildozer.spec")
-          s = p.read_text(encoding="utf-8")
-          pattern = r"(?m)^android\.ndk_api\s*=.*$"
-          if re.search(pattern, s):
-              s = re.sub(pattern, "android.ndk_api = 24", s, count=1)
-          else:
-              m = re.search(r"(?m)^\[app\]\s*$", s)
-              if not m:
-                  raise SystemExit("[app] section not found")
-              pos = m.end()
-              s = s[:pos] + "\nandroid.ndk_api = 24" + s[pos:]
-          p.write_text(s, encoding="utf-8")
-          print("Configured android.ndk_api = 24")
-          PY
       - name: Build Android APK
         working-directory: app
         env:
