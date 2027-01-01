@@ -59,6 +59,7 @@ jobs:
           s = p.read_text(encoding="utf-8")
 
           settings = {
+              "android.minapi": "24",
               "android.ndk_api": "24",
               "p4a.branch": "develop",
           }
